@@ -1,0 +1,20 @@
+# Environments
+.env
+.envrc
+.venv
+.venv1
+env/
+venv/
+
+# .idea Order gnorieren
+.idea/
+
+# Logs ignorieren
+*.log
+
+# Node Modules (Falls JS-Projekt)
+node_modules/
+
+# Build-Ordner
+dist/
+build/
