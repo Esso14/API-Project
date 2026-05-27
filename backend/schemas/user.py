@@ -14,9 +14,9 @@ class Role(str, Enum):
 
 
 class PermissionFor(str, Enum):
-    webinterface_admin = "webinterface_admin",
-    app1 = "app1"
-    app2 = "app2"
+    app1 = "student"
+    app2 = "tutor"
+    webinterface_admin = "admin"
     task_app = "task_app"
     select = "- select -"
 
@@ -49,6 +49,7 @@ class NewUser(BaseModel):
     firstName: str
     lastName: str
     password: str
+    permissionFor: PermissionFor
     email: EmailStr
     photoUrls: Optional[List[str]] = None
 
@@ -109,6 +110,21 @@ class EditUser(BaseModel):
     disabled: Optional[bool] = False
 
 
-class UserIn(BaseModel):
-    username: str
+class UserCreate(BaseModel):
+    email: EmailStr
     password: str
+    firstName: str
+    lastName: str
+
+class UserUpdate(BaseModel):
+    permissionFor: Optional[str] = None
+    disabled: Optional[bool] = None
+
+
+# -----------------------------
+# Auth Responses
+# -----------------------------
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

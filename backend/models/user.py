@@ -1,8 +1,15 @@
+from __future__ import annotations
+
+import sys
+import os
+#parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
 from typing import Optional, List
 from pydantic import EmailStr
 from odmantic import Model, Field
 from datetime import datetime
-import schemas.user as user_schema
+import backend.schemas.user as user_schema
 #from starlette.requests import Request
 
 

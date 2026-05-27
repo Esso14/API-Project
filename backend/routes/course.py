@@ -1,7 +1,13 @@
+from typing import Annotated
+
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
 from fastapi import APIRouter
-from models.course import CourseModel
-from schemas.course import NewCourse
-from settings import engine
+from backend.models.course import CourseModel
+from backend.schemas.course import NewCourse
+from backend.core.config import engine
 from datetime import datetime
 
 

@@ -1,9 +1,14 @@
+from typing import Annotated
+
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
 from fastapi import APIRouter
 from datetime import datetime
-from settings import engine
-from schemas.task import NewTask
-from models.task import TaskModel
-
+from backend.core.config import engine
+from backend.schemas.task import NewTask
+from backend.models.task import TaskModel
 
 
 router = APIRouter()

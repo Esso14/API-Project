@@ -1,7 +1,13 @@
+from typing import Annotated
+
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
 from odmantic import Model, Field
 from starlette.requests import Request
 from typing import Optional, List
-import schemas.course as course_schema
+from backend.schemas import course as course_schema
 
 
 class CourseModel(Model):

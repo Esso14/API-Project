@@ -7,8 +7,8 @@ from pydantic import BaseModel
 from passlib.context import CryptContext
 from starlette import status
 
-from settings import engine, SETTINGS
-from models.user import UserModel
+from backend.core.config import engine, SETTINGS
+from backend.models.user import UserModel
 
 
 # Pydantic models for token
@@ -23,7 +23,7 @@ class TokenData(BaseModel):
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # OAuth2 password bearer instance
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 # Blacklist to store revoked tokens
 blacklist = set()
@@ -32,8 +32,8 @@ blacklist = set()
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(plain_password: str, hash_password: str) -> bool:
+    return pwd_context.verify(plain_password, hash_password)
 
 #Function to generate and verify Tokens
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
@@ -43,17 +43,17 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     encoded_jwt = jwt.encode(to_encode, SETTINGS.SECRET_KEY.get_secret_value(), algorithm=SETTINGS.ALGORITHM)
     return encoded_jwt
 
-async def get_user_from_db(username: str) -> UserModel:
+
+async def get_user_by_username(username: str) -> UserModel:
     user_data = await engine.find_one(UserModel, UserModel.username == username)
-    if not user_data:
-        raise HTTPException(status_code=404, detail="User not found")
     return user_data
 
+
 # Function to authenticate user
-async def authenticate_user(username: str, password: str) -> Optional[UserModel]:
+async def authenticate_user(username: str, password: str): #Optional[UserModel]:
     try:
-        user = await get_user_from_db(username)
-        #user = await engine.find_one(UserModel, UserModel.username == username)
+        #user = await get_user_from_db(username)
+        user = await engine.find_one(UserModel, UserModel.username == username)
         if user and verify_password(password, user.hash_password):
             return user
         return None
@@ -78,10 +78,16 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
     except JWTError:
         raise credentials_exception
 
-    #user = await engine.find_one(UserModel, UserModel.username == token_data.username)
-    user = await get_user_from_db(username=token_data.username)
+    user = await engine.find_one(UserModel, UserModel.username == token_data.username)
+    #user = await get_user_from_db(username=token_data.username)
     if user is None:
         raise credentials_exception
+    return user
+
+
+async def get_current_admin(user: UserModel = Depends(get_current_user)):
+    if user.permissionFor != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
     return user
 
 
