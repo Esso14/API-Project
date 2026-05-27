@@ -1,5 +1,5 @@
 # Environments
-.env
+backend/.env
 .envrc
 .venv
 .venv1
